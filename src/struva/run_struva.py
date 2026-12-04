@@ -8,7 +8,7 @@ from textwrap import wrap
 from struva.arduino_device import ArduinoVISADevice, list_resources
 import numpy as np
 
-class DiodeExperiment:
+class Struva:
     """MODEL: Connects to the controller
     """
     # initializes by connecting to the controller and providing constants

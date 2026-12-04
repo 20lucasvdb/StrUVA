@@ -68,9 +68,6 @@ class ArduinoVISADevice:
 
 
 
-
-
-
 # ALL OF THE CODE ON THE BOTTOM IS NOT APPLICABLE WITHIN OUR STRUVA PROJECT
 
     # Sends a voltage value to the Arduino to channel 0, in discrete bits from 0 to 1023
