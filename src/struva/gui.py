@@ -1,13 +1,15 @@
 import sys
 from PySide6 import QtWidgets
 from PySide6.QtCore import Slot, QTimer
-from PySide6.QtWidgets import QWidget, QVBoxLayout
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel
 from pathlib import Path
 from textwrap import wrap
 import numpy as np
 import pyqtgraph as pg
 from pyvisa.errors import VisaIOError
 from struva.run_struva import Struva, list_resources
+import struva.stopwatch as Stopwatch
+import time
 
 
 class UserInterface(QtWidgets.QMainWindow):
@@ -35,10 +37,12 @@ class UserInterface(QtWidgets.QMainWindow):
         self.vbox.addLayout(databox)
 
 
-        # add plotbox to the databox
+        # TEMPORARY PLOTBOX TO REPLACE THE GYROBOX
         self.plot_widget = pg.PlotWidget()
         self.plot_widget.getPlotItem()
         databox.addWidget(self.plot_widget)
+
+        # ADD THE GYRO WIDGET HERE
 
 
         # add variablebox to the databox
@@ -81,8 +85,8 @@ class UserInterface(QtWidgets.QMainWindow):
         self.vbox.addLayout(timebox)
 
         # stopwatch in timebox
-        stopwatch = QtWidgets.
-
+        self.stopwatch = QtWidgets.QLabel("0")
+        timebox.addWidget(self.stopwatch)
 
         # automatically look for ports
         self.add_resources()
@@ -92,6 +96,7 @@ class UserInterface(QtWidgets.QMainWindow):
 
         # slots and signals
         refresh_button.clicked.connect(self.add_resources)
+        record_button.clicked.connect(self.record)
         return
 
 # calls the resources and adds them to the port_combobox
@@ -104,54 +109,13 @@ class UserInterface(QtWidgets.QMainWindow):
         for i in resources:
             self.port_combobox.addItem(i)
 
-# chooses the port from the QComboBox and may return an error message if no port has been chosen
-    @Slot()
-    def add_info(self):
-        """Requests port identification and adds it to the information bar
-        """
-        self.set_info_list("Identification in progress...")
-        port = str(self.port_combobox.currentText())
-        if port == "":
-            self.set_info_list("Please select a port before requesting port identification")
-        else:
-            self.get_identification(port)
-
-# adds text to the information bar, and adds the information bar if it's not there already
-    @Slot()
-    def set_info_list(self, text):
-        """Puts any text into the information bar
-
-        Args:
-            text: The text that is added to the information bar
-        """
-        if self.infolist is None:
-            self.infolist = QtWidgets.QLineEdit(text)
-            self.vbox.addWidget(self.infolist)
-            self.infolist.setReadOnly(True)
-        else:
-            self.infolist.clear()
-            self.infolist.setText(text)
-
-# requests port identification and adds it to the information bar
-    def get_identification(self, port):
-        """Requests port identification and adds it to the information bar
-
-        Args:
-            port: The port that is used to communicate with the controller
-        """
-            # catch errors
-        try:
-            # start the experiment
-            device = Struva(port)
-
-        except (VisaIOError, ValueError):
-            self.set_info_list("Please select a valid port before requesting port identification")
-            return
-        
-        information = str(device.get_identification())
-        self.set_info_list(information)
+    def record(self):
+        t_start = time.monotonic()
+        time.sleep(1.6)
+        t_end = time.monotonic()
+        dt = t_end - t_start
+        self.stopwatch = QtWidgets.QLabel(f"time past: {dt}")
         return
-
 
 def main():
     app = QtWidgets.QApplication(sys.argv)
