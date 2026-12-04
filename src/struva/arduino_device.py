@@ -53,13 +53,18 @@ class ArduinoVISADevice:
 # STRUVA PROJECT CODE:
 
 # function for requesting location
-    def get_location(self):
-        """Requests
+    def gyroscope(self):
+        """Requests the
         """
-        x = self.device.query(f"yo can i have the x coordinate pls")
-        y = self.device.query(f"yo can i have the y coordinate pls")
-        z = self.device.query(f"yo can i have the z coordinate pls")
-        return x, y, z
+        axis1 = self.device.query(f"yo can i have the axis1 coordinate pls")
+        axis2 = self.device.query(f"yo can i have the axis2 coordinate pls")
+        axis3 = self.device.query(f"yo can i have the axis3 coordinate pls")
+        return axis1, axis2, axis3
+
+
+
+
+
 
 
 
