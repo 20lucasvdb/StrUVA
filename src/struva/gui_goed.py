@@ -1,3 +1,7 @@
+### StrUvA, a Strava alternative
+### part of the ECPC assignment "eindfeest"
+### Lucas van den Born & Noah Zeeman - Universiteit van Amsterdam
+
 import sys
 from PySide6 import QtWidgets, QtCore
 from PySide6.QtCore import Slot
@@ -32,7 +36,7 @@ class UserInterface(QtWidgets.QMainWindow):
         central_widget.setLayout(self.vbox)
 
         # create databox
-        # within the databox: on the left is the gyrobox, where the gyroscope is displayed. On the right is the variablebox, where certain variables can be selected and modified. 
+        # within the databox: on the left is the plot, where the map is displayed (x and z axes). On the right is the variablebox, where certain variables can be selected and modified. On the bottom of the variablebox is the outputbox, where the direct output of the Arduino is displayed
         databox = QtWidgets.QHBoxLayout()
         self.vbox.addLayout(databox)
 
@@ -40,10 +44,9 @@ class UserInterface(QtWidgets.QMainWindow):
         # TEMPORARY PLOTBOX TO REPLACE THE GYROBOX
         self.plot_widget = pg.PlotWidget()
         self.plot_widget.getPlotItem()
+        self.plot_widget.setLabel("left", "z-axis")
+        self.plot_widget.setLabel("bottom", "x-axis")
         databox.addWidget(self.plot_widget)
-
-        # ADD THE GYRO WIDGET HERE
-
 
         # add variablebox to the databox
         variablebox = QtWidgets.QVBoxLayout()
@@ -61,6 +64,63 @@ class UserInterface(QtWidgets.QMainWindow):
 
         # push all buttons up
         variablebox.addStretch()
+
+
+        # add output values to the bottom (outputbox)
+        # time in outputbox:
+        outputbox_t = QtWidgets.QHBoxLayout()
+        variablebox.addLayout(outputbox_t)
+
+        self.outputbox_t_label = QtWidgets.QLabel("t =")
+        self.outputbox_t_text = QtWidgets.QLineEdit("zoveel sec")
+
+        outputbox_t.addWidget(self.outputbox_t_label)
+        outputbox_t.addWidget(self.outputbox_t_text)
+        self.outputbox_t_text.setReadOnly(True)
+
+        # axis1 in outputbox:
+        outputbox_axis1 = QtWidgets.QHBoxLayout()
+        variablebox.addLayout(outputbox_axis1)
+
+        self.outputbox_axis1_label = QtWidgets.QLabel("axis1 =")
+        self.outputbox_axis1_text = QtWidgets.QLineEdit("as 1 draai")
+
+        outputbox_axis1.addWidget(self.outputbox_axis1_label)
+        outputbox_axis1.addWidget(self.outputbox_axis1_text)
+        self.outputbox_axis1_text.setReadOnly(True)
+
+        # axis2 in outputbox:
+        outputbox_axis2 = QtWidgets.QHBoxLayout()
+        variablebox.addLayout(outputbox_axis2)
+
+        self.outputbox_axis2_label = QtWidgets.QLabel("axis2 =")
+        self.outputbox_axis2_text = QtWidgets.QLineEdit("as 2 draai")
+
+        outputbox_axis2.addWidget(self.outputbox_axis2_label)
+        outputbox_axis2.addWidget(self.outputbox_axis2_text)
+        self.outputbox_axis2_text.setReadOnly(True)
+
+        # axis3 in outputbox:
+        outputbox_axis3 = QtWidgets.QHBoxLayout()
+        variablebox.addLayout(outputbox_axis3)
+
+        self.outputbox_axis3_label = QtWidgets.QLabel("axis3 =")
+        self.outputbox_axis3_text = QtWidgets.QLineEdit("as 3 draai")
+
+        outputbox_axis3.addWidget(self.outputbox_axis2_label)
+        outputbox_axis3.addWidget(self.outputbox_axis3_text)
+        self.outputbox_axis3_text.setReadOnly(True)
+
+        # versnelling van axis1 in outputbox:
+        outputbox_a_axis1 = QtWidgets.QHBoxLayout()
+        variablebox.addLayout(outputbox_a_axis1)
+
+        self.outputbox_a_axis1_label = QtWidgets.QLabel("a_axis1 =")
+        self.outputbox_a_axis1_text = QtWidgets.QLineEdit("as 1 draait met versnel.")
+
+        outputbox_a_axis1.addWidget(self.outputbox_a_axis1_label)
+        outputbox_a_axis1.addWidget(self.outputbox_a_axis1_text)
+        self.outputbox_a_axis1_text.setReadOnly(True)  
 
 
         # create horizontal layout

@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from PySide6 import QtWidgets, QtCore
 import pyqtgraph as pg
-from struva.arduino_device_proto import ArduinoSerialDevice
+from struva.arduino_device import ArduinoSerialDevice, list_resources
 from struva.model_proto import PositionExperiment
 
 
@@ -90,7 +90,7 @@ class UserInterface(QtWidgets.QMainWindow):
     def refresh(self):
         self.arduino.clear()
         self.arduino.addItem('Select Arduino', None)
-        for port in ArduinoSerialDevice.list_resources():
+        for port in list_resources():
             self.arduino.addItem(port, port)
         self.buttons()
 

@@ -1,3 +1,7 @@
+### StrUvA, a Strava alternative
+### part of the ECPC assignment "eindfeest"
+### Lucas van den Born & Noah Zeeman - Universiteit van Amsterdam
+
 # THIS CODE HAS BEEN WRITTEN ENTIRELY BY CLAUDE
 
 from PySide6.QtCore import QElapsedTimer, QTimer, Qt
