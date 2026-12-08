@@ -1,15 +1,15 @@
 import sys
-from PySide6 import QtWidgets
-from PySide6.QtCore import Slot, QTimer
+from PySide6 import QtWidgets, QtCore
+from PySide6.QtCore import Slot
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel
+from PySide6.QtGui import QFont
 from pathlib import Path
 from textwrap import wrap
 import numpy as np
 import pyqtgraph as pg
 from pyvisa.errors import VisaIOError
 from struva.run_struva import Struva, list_resources
-import struva.stopwatch as Stopwatch
-import time
+from struva.stopwatch import Stopwatch
 
 
 class UserInterface(QtWidgets.QMainWindow):
@@ -70,10 +70,11 @@ class UserInterface(QtWidgets.QMainWindow):
 
         # create widgets
         # add widgets to horizontal layout
-        record_button = QtWidgets.QPushButton("Record")
-        hbox.addWidget(record_button)
-        pause_button = QtWidgets.QPushButton("Pause")
-        hbox.addWidget(pause_button)
+        self.record_button = QtWidgets.QPushButton("Record")
+        hbox.addWidget(self.record_button)
+        self.pause_button = QtWidgets.QPushButton("Pause")
+        self.pause_button.setEnabled(False)  # nothing to pause yet
+        hbox.addWidget(self.pause_button)
         save_button = QtWidgets.QPushButton("Save")
         hbox.addWidget(save_button)
 
@@ -85,8 +86,11 @@ class UserInterface(QtWidgets.QMainWindow):
         self.vbox.addLayout(timebox)
 
         # stopwatch in timebox
-        self.stopwatch = QtWidgets.QLabel("0")
+        self.stopwatch = Stopwatch()
         timebox.addWidget(self.stopwatch)
+
+        # keeps track of whether a recording is active (also while paused)
+        self.is_recording = False
 
         # automatically look for ports
         self.add_resources()
@@ -96,10 +100,10 @@ class UserInterface(QtWidgets.QMainWindow):
 
         # slots and signals
         refresh_button.clicked.connect(self.add_resources)
-        record_button.clicked.connect(self.record)
-        return
+        self.record_button.clicked.connect(self.record)
+        self.pause_button.clicked.connect(self.pause)
 
-# calls the resources and adds them to the port_combobox
+    # calls the resources and adds them to the port_combobox
     @Slot()
     def add_resources(self):
         """Requests resources from the model and adds them to the port widget
@@ -109,13 +113,37 @@ class UserInterface(QtWidgets.QMainWindow):
         for i in resources:
             self.port_combobox.addItem(i)
 
+    # WRITTEN BY CLAUDE
+    # starts or resets the recording
+    @Slot()
     def record(self):
-        t_start = time.monotonic()
-        time.sleep(1.6)
-        t_end = time.monotonic()
-        dt = t_end - t_start
-        self.stopwatch = QtWidgets.QLabel(f"time past: {dt}")
-        return
+        """Starts a recording, or resets it if one is active
+        """
+        if self.is_recording:
+            self.stopwatch.reset()
+            self.is_recording = False
+            self.record_button.setText("Record")
+            self.pause_button.setEnabled(False)
+        else:
+            self.stopwatch.start()
+            self.is_recording = True
+            self.record_button.setText("Reset")
+            self.pause_button.setEnabled(True)
+        self.pause_button.setText("Pause")
+
+    # WRITTEN BY CLAUDE
+    # pauses or resumes the recording
+    @Slot()
+    def pause(self):
+        """Pauses the recording, or resumes it if it is paused
+        """
+        if self.stopwatch.is_running():
+            self.stopwatch.pause()
+            self.pause_button.setText("Play")
+        else:
+            self.stopwatch.start()
+            self.pause_button.setText("Pause")
+
 
 def main():
     app = QtWidgets.QApplication(sys.argv)
